@@ -509,8 +509,17 @@
   "Quiebre después de la columna": "Fold after column",
   "Descargar PNG 3D": "Download 3D PNG",
   "Vista 3D (esquema)": "3D view (schematic)",
-  "Perspectiva como se ve en 3D": "Perspective as seen in 3D",
+  "Perspectiva como se ve en 3D": "Exactly as seen in 3D",
   "No aplica (esquina)": "Not applicable (corner)",
   "Una esquina necesita al menos 2 columnas.": "A corner needs at least 2 columns.",
-  "El ángulo del quiebre debe ser menor a 180°.": "The fold angle must be less than 180°."
+  "El ángulo del quiebre debe ser menor a 180°.": "The fold angle must be less than 180°.",
+  "⇥ Insertar en el medio": "⇥ Insert in the middle",
+  "Columna": "Column",
+  "Fila": "Row",
+  "El gabinete elegido no completa la altura/ancho de la pantalla sin dejar huecos.": "The chosen cabinet does not fill the screen height/width without gaps.",
+  "Clic en un gabinete: se inserta una columna (o fila) completa del gabinete elegido antes de él y el resto se corre, sin huecos.": "Click a cabinet: a full column (or row) of the chosen cabinet is inserted before it and the rest shifts, with no gaps.",
+  "Imagen 3D": "3D image",
+  "Descarga la imagen exacta de la vista 3D": "Downloads the exact 3D view image",
+  "Descargar imagen de la vista 3D (como se ve)": "Download 3D view image (as shown)",
+  "Vista 3D (como se ve en pantalla)": "3D view (as shown on screen)"
 }

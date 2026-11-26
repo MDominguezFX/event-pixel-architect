@@ -9,7 +9,7 @@ import { frontPlan, topPlan, wiringPlan } from "@/lib/led/plan";
 import { cableRuns } from "@/lib/led/cabling";
 import { allPanels, update, useStore } from "@/lib/led/store";
 import { cabDims } from "@/lib/led/engine";
-import { rotateFree, rotateGroup } from "@/lib/led/edit";
+import { insertLine, rotateFree, rotateGroup } from "@/lib/led/edit";
 import { PlanView } from "./PlanView";
 import { Btn, Card, Field, inputCls, Notice, Num, Stat } from "./ui";
 import { ScreenRotation } from "./ScreenRotation";
@@ -37,7 +37,8 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
   const [goal, setGoal] = useState<MixGoal>("menos");
   const [stockS, setStockS] = useState<number | undefined>();
   const [stockL, setStockL] = useState<number | undefined>();
-  const [tool, setTool] = useState<"intercambiar" | "agregar" | "quitar" | "girar">("agregar");
+  const [tool, setTool] = useState<"intercambiar" | "agregar" | "insertar" | "quitar" | "girar">("agregar")
+  const [insAxis, setInsAxis] = useState<"col" | "row">("col");
   const [addPanelId, setAddPanelId] = useState("");
   const [editMsg, setEditMsg] = useState<string | null>(null);
   const [pick, setPick] = useState<Set<string>>(new Set());
@@ -84,6 +85,15 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
       return mod((s) => { s.cabinets.push({ id: uid(), panelId: pnl.id, x: nb.x, y: nb.y, rotated }); normalize(s); });
     }
     if (!c) return;
+    if (tool === "insertar") {
+      const pnl = lookup(addPanelId) ?? lookup(smallId) ?? panel;
+      const b = box(c);
+      const H = Math.max(...screen.cabinets.map((k) => { const q = box(k); return insAxis === "col" ? q.y + q.h : q.x + q.w; }));
+      const unit = insAxis === "col" ? pnl.heightMm : pnl.widthMm;
+      if (Math.abs(H / unit - Math.round(H / unit)) > 0.01) return setEditMsg("El gabinete elegido no completa la altura/ancho de la pantalla sin dejar huecos.");
+      setEditMsg(null);
+      return mod((s) => { s.cabinets = insertLine(s.cabinets, insAxis, insAxis === "col" ? b.x : b.y, pnl, lookup); normalize(s); });
+    }
     if (tool === "quitar") {
       if (screen.cabinets.length < 2) return setEditMsg("La pantalla necesita al menos un gabinete.");
       setEditMsg(null);
@@ -263,7 +273,7 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
           {!showWiring && (
             <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-md bg-muted p-1.5 text-xs">
               <span className="font-bold text-muted-foreground">{t("Editar en el plano:")}</span>
-              {([["agregar", "＋ Agregar"], ["quitar", "− Quitar"], ["girar", "↻ Girar"], ["intercambiar", "⇄ Intercambiar"]] as const).map(([k, l]) => (
+              {([["agregar", "＋ Agregar"], ["insertar", "⇥ Insertar en el medio"], ["quitar", "− Quitar"], ["girar", "↻ Girar"], ["intercambiar", "⇄ Intercambiar"]] as const).map(([k, l]) => (
                 <Btn key={k} className="h-7 px-2 text-xs" variant={tool === k ? "default" : "outline"} onClick={() => { setTool(k); setEditMsg(null); }}>{translateValue(l)}</Btn>
               ))}
               {tool === "girar" && <>
@@ -283,8 +293,9 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
                 <Btn variant="outline" className="h-7 px-2 text-xs" onClick={() => setPick(new Set(screen.cabinets.map((k) => k.id)))}>{t("Seleccionar todos")}</Btn>
                 <Btn variant="ghost" className="h-7 px-2 text-xs" disabled={!pick.size} onClick={() => setPick(new Set())}>{t("Limpiar")}</Btn>
               </>}
-              {tool === "agregar" && <select className="h-7 max-w-[180px] rounded border border-input bg-background px-1" value={addPanelId || panel.id} onChange={(e) => setAddPanelId(e.target.value)}>
-                {[...new Set([panel.id, ...stats.types.map((t) => t.panel.id), smallId, largeId])].map((id) => lookup(id)).filter((x): x is Panel => !!x).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              {tool === "insertar" && <select className="h-7 rounded border border-input bg-background px-1" value={insAxis} onChange={(e) => setInsAxis(e.target.value as "col" | "row")}><option value="col">{t("Columna")}</option><option value="row">{t("Fila")}</option></select>}
+              {(tool === "agregar" || tool === "insertar") && <select className="h-7 max-w-[180px] rounded border border-input bg-background px-1" value={addPanelId || (tool === "insertar" ? lookup(smallId)?.id ?? panel.id : panel.id)} onChange={(e) => setAddPanelId(e.target.value)}>
+                {[...new Set([panel.id, ...stats.types.map((t) => t.panel.id), smallId, largeId, ...panels.filter((x) => x.widthMm === 500 && x.heightMm === 500 && Math.abs(realPitch(x).x - realPitch(panel).x) < 0.01 && Math.abs(realPitch(x).y - realPitch(panel).y) < 0.01).map((x) => x.id)])].map((id) => lookup(id)).filter((x): x is Panel => !!x).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>}
               <span className="ml-auto flex gap-1">
                 <Btn variant="outline" className="h-7 px-2 text-xs" title={t("Agregar columna a la derecha")} onClick={() => edge("col", true)}>{t("+ Col")}</Btn>
@@ -292,7 +303,7 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
                 <Btn variant="outline" className="h-7 px-2 text-xs" title={t("Agregar fila abajo")} onClick={() => edge("row", true)}>{t("+ Fila")}</Btn>
                 <Btn variant="outline" className="h-7 px-2 text-xs" title={t("Quitar última fila")} onClick={() => edge("row", false)}>{t("− Fila")}</Btn>
               </span>
-              <p className="w-full text-muted-foreground">{translateValue(tool === "agregar" ? "Clic en un espacio vacío junto a la pantalla para sumar un gabinete." : tool === "quitar" ? "Clic en un gabinete para quitarlo." : tool === "girar" ? "Clic en uno o varios gabinetes para seleccionarlos (borde naranja) y después Girar: un panel gira en su lugar, un grupo gira como bloque. 90° cambia la orientación real; ↺/↻ 5° o grados a mano son giros parciales de esquema (no cambian píxeles ni validan montaje)." : "Clic en un gabinete grande para dividirlo en dos chicos, o en uno chico para unirlo.")}</p>
+              <p className="w-full text-muted-foreground">{translateValue(tool === "agregar" ? "Clic en un espacio vacío junto a la pantalla para sumar un gabinete." : tool === "insertar" ? "Clic en un gabinete: se inserta una columna (o fila) completa del gabinete elegido antes de él y el resto se corre, sin huecos." : tool === "quitar" ? "Clic en un gabinete para quitarlo." : tool === "girar" ? "Clic en uno o varios gabinetes para seleccionarlos (borde naranja) y después Girar: un panel gira en su lugar, un grupo gira como bloque. 90° cambia la orientación real; ↺/↻ 5° o grados a mano son giros parciales de esquema (no cambian píxeles ni validan montaje)." : "Clic en un gabinete grande para dividirlo en dos chicos, o en uno chico para unirlo.")}</p>
             </div>
           )}
           {editMsg && !showWiring && <div className="mb-2"><Notice>{translateValue(editMsg)}</Notice></div>}

@@ -23,3 +23,5 @@
 - [ ] Corregir vista desarrollada y permitir giro completo arriba/abajo y adelante/atrás en 2D y 3D
 
 - [x] Esquina 45°/90° con continuidad (500×500 y 500×1000), vista 3D en PDF, PNG directo del 3D — sin publicar
+- [x] Vista 3D visible + botón directo PNG 3D (en Simple y Pro)
+- [x] Insertar 500×500 en el medio

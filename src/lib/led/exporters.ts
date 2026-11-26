@@ -12,6 +12,7 @@ import { screenStats, fmtM, type PanelLookup } from "./engine";
 import { computeCurve } from "./geometry";
 import { slicesCsv } from "./mapping";
 import type { Project, Screen } from "./model";
+import { view3dCanvas, view3dDataUrl } from "./view3dCapture";
 import { scene2d, sceneBounds } from "./scene2d";
 import { frontPlan, screenColor, layoutPlan, topPlan, wiringPlan, type Plan, type Prim } from "./plan";
 
@@ -192,7 +193,12 @@ export function exportPdf(project: Project, lookup: PanelLookup, o: PdfOpts, pro
   const sec = new Set(o.sections ?? ["layout", "frontal", "superior", "datos", "slices", ...(o.wiring ? ["cableado" as const] : [])]);
   const screens = project.screens.filter((s) => !o.screenIds || o.screenIds.includes(s.id));
 
-  if (sec.has("vista3d") && screens.length) { frame("Vista 3D (esquema)"); draw3dPdf(doc, project, lookup, new Set(screens.map((s) => s.id)), box); }
+  const shot = sec.has("vista3d") ? view3dDataUrl() : null;
+  if (sec.has("vista3d") && screens.length && shot) {
+    frame("Vista 3D (como se ve en pantalla)");
+    const c = view3dCanvas()!, k = Math.min(box.w / c.width, box.h / c.height);
+    doc.addImage(shot, "PNG", box.x + (box.w - c.width * k) / 2, box.y + (box.h - c.height * k) / 2, c.width * k, c.height * k);
+  } else if (sec.has("vista3d") && screens.length) { frame("Vista 3D (esquema)"); draw3dPdf(doc, project, lookup, new Set(screens.map((s) => s.id)), box); }
   if (sec.has("layout") && project.screens.length > 1) { frame("Layout general"); drawPdf(doc, layoutPlan(project, lookup, po), box); }
   for (const s of screens) {
     if (sec.has("frontal")) { frame(`${s.name} — plano frontal desarrollado`); drawPdf(doc, frontPlan(s, lookup, po), box); }

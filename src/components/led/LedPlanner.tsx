@@ -1,13 +1,14 @@
 import { LanguageSelector } from "./LanguageSelector";
 import { t, translateValue, useLocale } from "@/lib/i18n/react";
 import { useEffect, useRef, useState } from "react";
-import { Moon, Sun, FileDown, FileJson, FolderOpen, FilePlus2, CopyPlus, Instagram, Globe } from "lucide-react";
+import { ImageDown, Moon, Sun, FileDown, FileJson, FolderOpen, FilePlus2, CopyPlus, Instagram, Globe } from "lucide-react";
 import { manssoLogo, startLogo } from "@/assets/footer-logos";
 import { BUILTIN_PANELS, type Panel } from "@/lib/led/catalog";
 import { exportJson, download } from "@/lib/led/exporters";
 import { ExportDialog } from "./ExportDialog";
 import { WiringPanel } from "./WiringPanel";
 import { View3DCard } from "./View3DCard";
+import { downloadView3d } from "@/lib/led/view3dCapture";
 import { newProject, uid, type Project } from "@/lib/led/model";
 import { deleteProject, loadAll, validateProject } from "@/lib/led/persistence";
 import { allPanels, initStore, setCustomPanels, setProject, update, useStore } from "@/lib/led/store";
@@ -103,6 +104,7 @@ export function LedPlanner() {
               <Btn variant="outline" title={t("Duplicar proyecto")} onClick={() => { const c = structuredClone(p); c.id = uid(); c.name += " (copia)"; setProject(c); }}><CopyPlus size={16} /><span className="hidden sm:inline">{t("Duplicar")}</span></Btn>
               <Btn variant="outline" onClick={() => fileRef.current?.click()}><FileJson size={16} />{t("Importar")}</Btn>
               <Btn variant="outline" onClick={() => exportJson(withPanels())}><FileJson size={16} />{t("JSON")}</Btn>
+              <Btn variant="outline" onClick={() => downloadView3d(`${(p.name || "proyecto").replace(/[^\w\-]+/g, "_")}-3d.png`)} title={t("Descarga la imagen exacta de la vista 3D")}><ImageDown size={16} />{t("Imagen 3D")}</Btn>
               <Btn onClick={() => setExportOpen(true)}><FileDown size={16} />{t("Exportar PDF / PNG")}</Btn>
               <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importProject(f); e.target.value = ""; }} />
             </div>

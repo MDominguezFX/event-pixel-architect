@@ -17,3 +17,20 @@ for (const size of ["500×500", "500×1000"]) describe(`esquina ${size}`, () => 
     expect(Math.abs(a.rotY - b.rotY) * 180 / Math.PI).toBeCloseTo(angle, 6);
   });
 });
+
+import { insertLine } from "@/lib/led/edit";
+import { cabDims } from "@/lib/led/engine";
+describe("insertar 500×500 en el centro", () => {
+  it("adds a full 500×500 column in the middle of a 500×1000 screen without gaps or overlaps", () => {
+    const big = BUILTIN_PANELS.find((p) => p.widthMm === 500 && p.heightMm === 1000)!;
+    const small = BUILTIN_PANELS.find((p) => p.widthMm === 500 && p.heightMm === 500)!;
+    const lk = (id: string) => BUILTIN_PANELS.find((x) => x.id === id);
+    const s = newProject(big).screens[0]!; // 8×4 → 4 m × 4 m
+    const out = insertLine(s.cabinets, "col", 2000, small, lk);
+    expect(out.filter((c) => c.panelId === small.id)).toHaveLength(8);
+    const area = out.reduce((a, c) => { const d = cabDims(c, lk(c.panelId)!); return a + d.w * d.h; }, 0);
+    expect(area).toBe(4500 * 4000);
+    const right = out.filter((c) => c.panelId === big.id && c.x >= 2000);
+    expect(Math.min(...right.map((c) => c.x))).toBe(2500);
+  });
+});

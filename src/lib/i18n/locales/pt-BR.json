@@ -509,8 +509,17 @@
   "Quiebre después de la columna": "Dobra após a coluna",
   "Descargar PNG 3D": "Baixar PNG 3D",
   "Vista 3D (esquema)": "Vista 3D (esquema)",
-  "Perspectiva como se ve en 3D": "Perspectiva como vista em 3D",
+  "Perspectiva como se ve en 3D": "Exatamente como na vista 3D",
   "No aplica (esquina)": "Não se aplica (canto)",
   "Una esquina necesita al menos 2 columnas.": "Um canto precisa de pelo menos 2 colunas.",
-  "El ángulo del quiebre debe ser menor a 180°.": "O ângulo da dobra deve ser menor que 180°."
+  "El ángulo del quiebre debe ser menor a 180°.": "O ângulo da dobra deve ser menor que 180°.",
+  "⇥ Insertar en el medio": "⇥ Inserir no meio",
+  "Columna": "Coluna",
+  "Fila": "Linha",
+  "El gabinete elegido no completa la altura/ancho de la pantalla sin dejar huecos.": "O gabinete escolhido não completa a altura/largura da tela sem deixar vãos.",
+  "Clic en un gabinete: se inserta una columna (o fila) completa del gabinete elegido antes de él y el resto se corre, sin huecos.": "Clique em um gabinete: uma coluna (ou linha) completa do gabinete escolhido é inserida antes dele e o resto se desloca, sem vãos.",
+  "Imagen 3D": "Imagem 3D",
+  "Descarga la imagen exacta de la vista 3D": "Baixa a imagem exata da vista 3D",
+  "Descargar imagen de la vista 3D (como se ve)": "Baixar imagem da vista 3D (como aparece)",
+  "Vista 3D (como se ve en pantalla)": "Vista 3D (como aparece na tela)"
 }

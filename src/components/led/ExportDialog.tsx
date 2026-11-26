@@ -4,6 +4,7 @@ import { FileDown, ImageDown, X } from "lucide-react";
 import type { PanelLookup } from "@/lib/led/engine";
 import { exportPdf, exportPng, pdfPageCount, type PdfOpts, type PdfSection, type PngOpts } from "@/lib/led/exporters";
 import type { Project, Screen } from "@/lib/led/model";
+import { downloadView3d } from "@/lib/led/view3dCapture";
 import { Btn, Field, inputCls, Notice } from "./ui";
 
 const SECTIONS: { id: PdfSection; label: string; hint: string; pro?: boolean }[] = [
@@ -89,6 +90,7 @@ export function ExportDialog({ project, screen, lookup, pro, onClose }: { projec
               <label className="flex h-9 items-center gap-1 text-xs"><input type="checkbox" checked={png.numbers} onChange={(e) => setPng({ ...png, numbers: e.target.checked })} />{t("Números")}</label>
             </div>
             <Btn className="mt-3 w-full" onClick={() => { exportPng(project, pngScreen, lookup, { ...png, wiring: pngWiring }); onClose(); }}><ImageDown size={16} />{t("Descargar PNG ·")} {pngScreen.name}</Btn>
+            <Btn variant="outline" className="mt-2 w-full" onClick={() => { downloadView3d(); onClose(); }}><ImageDown size={16} />{t("Descargar imagen de la vista 3D (como se ve)")}</Btn>
           </>
         )}
       </div>

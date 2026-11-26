@@ -512,5 +512,14 @@
   "Perspectiva como se ve en 3D": "Perspectiva como se ve en 3D",
   "No aplica (esquina)": "No aplica (esquina)",
   "Una esquina necesita al menos 2 columnas.": "Una esquina necesita al menos 2 columnas.",
-  "El ángulo del quiebre debe ser menor a 180°.": "El ángulo del quiebre debe ser menor a 180°."
+  "El ángulo del quiebre debe ser menor a 180°.": "El ángulo del quiebre debe ser menor a 180°.",
+  "⇥ Insertar en el medio": "⇥ Insertar en el medio",
+  "Columna": "Columna",
+  "Fila": "Fila",
+  "El gabinete elegido no completa la altura/ancho de la pantalla sin dejar huecos.": "El gabinete elegido no completa la altura/ancho de la pantalla sin dejar huecos.",
+  "Clic en un gabinete: se inserta una columna (o fila) completa del gabinete elegido antes de él y el resto se corre, sin huecos.": "Clic en un gabinete: se inserta una columna (o fila) completa del gabinete elegido antes de él y el resto se corre, sin huecos.",
+  "Imagen 3D": "Imagen 3D",
+  "Descarga la imagen exacta de la vista 3D": "Descarga la imagen exacta de la vista 3D",
+  "Descargar imagen de la vista 3D (como se ve)": "Descargar imagen de la vista 3D (como se ve)",
+  "Vista 3D (como se ve en pantalla)": "Vista 3D (como se ve en pantalla)"
 }
