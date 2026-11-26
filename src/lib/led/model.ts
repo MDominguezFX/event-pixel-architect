@@ -3,7 +3,7 @@ import type { Panel } from "./catalog";
 
 export const SCHEMA_VERSION = 1;
 
-export type GeometryType = "plana" | "concava" | "convexa" | "arco" | "cilindro";
+export type GeometryType = "plana" | "concava" | "convexa" | "arco" | "cilindro" | "esquina";
 export type CurveMode = "facetada" | "continua";
 export type NumberOrder = "filas" | "columnas" | "serpentina";
 export type Corner = "tl" | "tr" | "bl" | "br";
@@ -26,6 +26,7 @@ export interface Geometry {
   radiusMm: number; // radio (continua)
   input: "angulo" | "radio" | "apertura";
   apertureDeg: number;
+  foldAfterColumn?: number; // esquina: quiebre después de esta columna (1..cols-1); angleDeg = ángulo del quiebre
   seamAfterColumn: number; // cilindro: unión entre la última y la primera columna
 }
 

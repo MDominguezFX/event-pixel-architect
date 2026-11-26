@@ -498,5 +498,19 @@
   "Resolución horizontal debe ser un entero positivo.": "Horizontal resolution must be a positive integer.",
   "Resolución vertical debe ser un entero positivo.": "Vertical resolution must be a positive integer.",
   "Ancho debe ser positivo.": "Width must be positive.",
-  "Alto debe ser positivo.": "Height must be positive."
+  "Alto debe ser positivo.": "Height must be positive.",
+  "Esquina (quiebre)": "Corner (fold)",
+  "Ángulo del quiebre °": "Fold angle °",
+  "90° hacia adentro": "90° inward",
+  "45° hacia adentro": "45° inward",
+  "90° hacia afuera": "90° outward",
+  "45° hacia afuera": "45° outward",
+  "Otro": "Other",
+  "Quiebre después de la columna": "Fold after column",
+  "Descargar PNG 3D": "Download 3D PNG",
+  "Vista 3D (esquema)": "3D view (schematic)",
+  "Perspectiva como se ve en 3D": "Perspective as seen in 3D",
+  "No aplica (esquina)": "Not applicable (corner)",
+  "Una esquina necesita al menos 2 columnas.": "A corner needs at least 2 columns.",
+  "El ángulo del quiebre debe ser menor a 180°.": "The fold angle must be less than 180°."
 }

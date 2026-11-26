@@ -11,20 +11,21 @@ const SECTIONS: { id: PdfSection; label: string; hint: string; pro?: boolean }[]
   { id: "cableado", label: "Pixel Plot / cableado", hint: "Puertos por color, 650.000 px/cable" },
   { id: "datos", label: "Datos y equipamiento", hint: "Resolución, m², peso, consumo, cases" },
   { id: "superior", label: "Vista superior", hint: "Sólo pantallas curvas" },
+  { id: "vista3d", label: "Vista 3D", hint: "Perspectiva como se ve en 3D" },
   { id: "layout", label: "Layout general", hint: "Posición de todas las pantallas" },
   { id: "slices", label: "Mapa de slices", hint: "Tabla canvas → salida", pro: true },
 ];
 const PRESETS: { label: string; s: PdfSection[] }[] = [
-  { label: "Para el cliente", s: ["frontal", "datos"] },
+  { label: "Para el cliente", s: ["vista3d", "frontal", "datos"] },
   { label: "Para el técnico LED", s: ["frontal", "cableado"] },
   { label: "Para el operador de video", s: ["slices", "layout"] },
-  { label: "Completo", s: ["layout", "frontal", "cableado", "superior", "datos", "slices"] },
+  { label: "Completo", s: ["vista3d", "layout", "frontal", "cableado", "superior", "datos", "slices"] },
 ];
 
 export function ExportDialog({ project, screen, lookup, pro, onClose }: { project: Project; screen: Screen; lookup: PanelLookup; pro: boolean; onClose: () => void }) {
   useLocale();
   const [kind, setKind] = useState<"pdf" | "png">("pdf");
-  const [secs, setSecs] = useState<PdfSection[]>(["frontal", "datos"]);
+  const [secs, setSecs] = useState<PdfSection[]>(["vista3d", "frontal", "datos"]);
   const [ids, setIds] = useState<string[]>([screen.id]);
   const [pdf, setPdf] = useState<Omit<PdfOpts, "sections" | "screenIds">>({ size: "a4", orientation: "landscape" });
   const [png, setPng] = useState<PngOpts>({ bg: "blanco", dims: true, numbers: true, width: 2400, view: "ambas" });

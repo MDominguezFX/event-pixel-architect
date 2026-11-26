@@ -21,3 +21,5 @@
 - [x] Eliminar diagonales del recorrido de cableado
 - [x] Corregir ubicación libre de pantallas desde el editor de escena y verificar sincronización 3D
 - [ ] Corregir vista desarrollada y permitir giro completo arriba/abajo y adelante/atrás en 2D y 3D
+
+- [x] Esquina 45°/90° con continuidad (500×500 y 500×1000), vista 3D en PDF, PNG directo del 3D — sin publicar

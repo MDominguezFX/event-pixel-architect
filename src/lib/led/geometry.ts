@@ -47,6 +47,24 @@ export function computeCurve(g: Geometry, cols: number, colWidthMm: number, pane
   }
   const sign = g.type === "convexa" ? -1 : 1;
 
+  if (g.type === "esquina") {
+    // Quiebre único con continuidad: las columnas siguen pegadas por la arista del quiebre.
+    const fold = Math.min(Math.max(1, Math.round(g.foldAfterColumn ?? Math.floor(cols / 2))), Math.max(1, cols - 1));
+    const turn = g.angleDeg;
+    if (cols < 2) errors.push("Una esquina necesita al menos 2 columnas.");
+    if (Math.abs(turn) >= 180) errors.push("El ángulo del quiebre debe ser menor a 180°.");
+    const pts: Pt[] = [{ x: 0, y: 0 }];
+    let a = 0;
+    for (let i = 0; i < cols; i++) {
+      if (i === fold) a += turn;
+      const p = pts[pts.length - 1]!;
+      pts.push({ x: p.x + colWidthMm * Math.cos(rad(a)), y: p.y + colWidthMm * Math.sin(rad(a)) });
+    }
+    const last = pts[pts.length - 1]!, bb = bbox(pts);
+    return { ...base, valid: errors.length === 0, points: pts, faceted: true, turnDeg: turn, apertureDeg: Math.abs(turn),
+      radiusRef: "No aplica (esquina)", chordMm: Math.hypot(last.x, last.y), frontWidthMm: bb.w, depthMm: bb.h };
+  }
+
   if (g.mode === "facetada") {
     let turn = g.angleDeg;
     if (g.type === "cilindro") {

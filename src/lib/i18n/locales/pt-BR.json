@@ -498,5 +498,19 @@
   "Resolución horizontal debe ser un entero positivo.": "A resolução horizontal deve ser um inteiro positivo.",
   "Resolución vertical debe ser un entero positivo.": "A resolução vertical deve ser um inteiro positivo.",
   "Ancho debe ser positivo.": "A largura deve ser positiva.",
-  "Alto debe ser positivo.": "A altura deve ser positiva."
+  "Alto debe ser positivo.": "A altura deve ser positiva.",
+  "Esquina (quiebre)": "Canto (dobra)",
+  "Ángulo del quiebre °": "Ângulo da dobra °",
+  "90° hacia adentro": "90° para dentro",
+  "45° hacia adentro": "45° para dentro",
+  "90° hacia afuera": "90° para fora",
+  "45° hacia afuera": "45° para fora",
+  "Otro": "Outro",
+  "Quiebre después de la columna": "Dobra após a coluna",
+  "Descargar PNG 3D": "Baixar PNG 3D",
+  "Vista 3D (esquema)": "Vista 3D (esquema)",
+  "Perspectiva como se ve en 3D": "Perspectiva como vista em 3D",
+  "No aplica (esquina)": "Não se aplica (canto)",
+  "Una esquina necesita al menos 2 columnas.": "Um canto precisa de pelo menos 2 colunas.",
+  "El ángulo del quiebre debe ser menor a 180°.": "O ângulo da dobra deve ser menor que 180°."
 }

@@ -12,7 +12,8 @@ import { screenStats, fmtM, type PanelLookup } from "./engine";
 import { computeCurve } from "./geometry";
 import { slicesCsv } from "./mapping";
 import type { Project, Screen } from "./model";
-import { frontPlan, layoutPlan, topPlan, wiringPlan, type Plan, type Prim } from "./plan";
+import { scene2d, sceneBounds } from "./scene2d";
+import { frontPlan, screenColor, layoutPlan, topPlan, wiringPlan, type Plan, type Prim } from "./plan";
 
 export function download(name: string, data: Blob | string, mime = "application/octet-stream") {
   const blob = typeof data === "string" ? new Blob([data], { type: mime }) : data;
@@ -92,7 +93,7 @@ export async function exportPng(project: Project, screen: Screen, lookup: PanelL
 }
 
 // ---------- PDF ----------
-export type PdfSection = "layout" | "frontal" | "cableado" | "superior" | "datos" | "slices";
+export type PdfSection = "layout" | "frontal" | "cableado" | "superior" | "datos" | "slices" | "vista3d";
 export interface PdfOpts { size: "a4" | "a3"; orientation: "landscape" | "portrait"; wiring?: boolean; sections?: PdfSection[]; screenIds?: string[] }
 
 /** Pages the PDF will contain for the given selection (same rules as exportPdf). */
@@ -100,6 +101,7 @@ export function pdfPageCount(project: Project, lookup: PanelLookup, o: PdfOpts, 
   const sec = new Set(o.sections ?? ["layout", "frontal", "superior", "datos", "slices", ...(o.wiring ? ["cableado" as const] : [])]);
   const screens = project.screens.filter((s) => !o.screenIds || o.screenIds.includes(s.id));
   let n = sec.has("layout") && project.screens.length > 1 ? 1 : 0;
+  if (sec.has("vista3d") && screens.length) n += 1;
   for (const s of screens) n += (sec.has("frontal") ? 1 : 0) + (sec.has("cableado") ? 1 : 0) + (sec.has("datos") ? 1 : 0) + (sec.has("superior") && s.geometry.type !== "plana" && topPlan(s, lookup, { dims: true, numbers: true, ink: "#000", muted: "#000" }) ? 1 : 0);
   if (pro && sec.has("slices") && project.mapping.slices.length) n += Math.ceil(project.mapping.slices.length / 35);
   return n;
@@ -144,6 +146,30 @@ function drawPdf(doc: jsPDF, plan: Plan, box: { x: number; y: number; w: number;
   }
 }
 
+function draw3dPdf(doc: jsPDF, project: Project, lookup: PanelLookup, ids: Set<string>, box: { x: number; y: number; w: number; h: number }) {
+  const panels = scene2d(project, lookup, "espacial").filter((c) => ids.has(c.screenId));
+  if (!panels.length) return;
+  const b = sceneBounds(panels), k = Math.min(box.w / b.w, box.h / b.h);
+  const ox = box.x + (box.w - b.w * k) / 2 - b.x * k, oy = box.y + (box.h - b.h * k) / 2 - b.y * k;
+  doc.setLineWidth(0.08); doc.setDrawColor(11, 27, 43);
+  for (const c of panels) {
+    const [r, g, bl] = hexRgb(screenColor(project.screens.findIndex((s) => s.id === c.screenId)));
+    c.faces.forEach((face, fi) => {
+      const shade = fi === 0 || fi === 5 ? 1 : 0.7;
+      doc.setFillColor(Math.round(r * shade), Math.round(g * shade), Math.round(bl * shade));
+      const pts = face.map((q) => [ox + q.x * k, oy + q.y * k] as [number, number]);
+      if (pts.length < 3) return;
+      doc.lines(pts.slice(1).map((q, i) => [q[0] - pts[i]![0], q[1] - pts[i]![1]]), pts[0]![0], pts[0]![1], [1, 1], "FD", true);
+    });
+  }
+  let ly = box.y + 4;
+  project.screens.forEach((s, i) => {
+    if (!ids.has(s.id)) return;
+    doc.setFillColor(...hexRgb(screenColor(i))); doc.rect(box.x, ly - 3, 4, 4, "F");
+    doc.setTextColor(11, 27, 43); doc.setFontSize(8); doc.text(s.name, box.x + 6, ly); ly += 5;
+  });
+}
+
 export function exportPdf(project: Project, lookup: PanelLookup, o: PdfOpts, pro: boolean) {
   const doc = new jsPDF({ unit: "mm", format: o.size, orientation: o.orientation });
   const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
@@ -166,6 +192,7 @@ export function exportPdf(project: Project, lookup: PanelLookup, o: PdfOpts, pro
   const sec = new Set(o.sections ?? ["layout", "frontal", "superior", "datos", "slices", ...(o.wiring ? ["cableado" as const] : [])]);
   const screens = project.screens.filter((s) => !o.screenIds || o.screenIds.includes(s.id));
 
+  if (sec.has("vista3d") && screens.length) { frame("Vista 3D (esquema)"); draw3dPdf(doc, project, lookup, new Set(screens.map((s) => s.id)), box); }
   if (sec.has("layout") && project.screens.length > 1) { frame("Layout general"); drawPdf(doc, layoutPlan(project, lookup, po), box); }
   for (const s of screens) {
     if (sec.has("frontal")) { frame(`${s.name} — plano frontal desarrollado`); drawPdf(doc, frontPlan(s, lookup, po), box); }

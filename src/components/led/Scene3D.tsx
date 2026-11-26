@@ -47,7 +47,7 @@ export default function Scene3D({ selected, dark }: { selected?: string; dark: b
   const bg = dark ? "#0b1622" : "#eef3f8";
 
   return (
-    <Canvas key={st.project.screens.length} dpr={[1, 2]} camera={{ fov: 45, near: 0.05, far: 1000 }}>
+    <Canvas key={st.project.screens.length} dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }} camera={{ fov: 45, near: 0.05, far: 1000 }}>
       <FollowPlacement target={target} size={bounds.size} />
       <color attach="background" args={[bg]} />
       <hemisphereLight args={["#ffffff", "#6b7c8f", 0.9]} />

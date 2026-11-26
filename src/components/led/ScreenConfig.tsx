@@ -122,18 +122,29 @@ export function ScreenConfig({ screen, onNewPanel, dark }: { screen: Screen; onN
         <Card title={t("2 · Geometría")}>
           <div className="grid grid-cols-2 gap-2">
             <Field label={t("Tipo")}>
-              <select className={inputCls} value={screen.geometry.type} onChange={(e) => mod((s) => { s.geometry.type = e.target.value as GeometryType; })}>
-                <option value="plana">{t("Plana")}</option><option value="concava">{t("Cóncava")}</option><option value="convexa">{t("Convexa")}</option><option value="arco">{t("Arco parcial")}</option><option value="cilindro">{t("Cilindro 360°")}</option>
+              <select className={inputCls} value={screen.geometry.type} onChange={(e) => mod((s) => { s.geometry.type = e.target.value as GeometryType; if (s.geometry.type === "esquina") { s.geometry.mode = "facetada"; s.geometry.angleDeg = 90; } })}>
+                <option value="plana">{t("Plana")}</option><option value="concava">{t("Cóncava")}</option><option value="convexa">{t("Convexa")}</option><option value="arco">{t("Arco parcial")}</option><option value="cilindro">{t("Cilindro 360°")}</option><option value="esquina">{t("Esquina (quiebre)")}</option>
               </select>
             </Field>
-            {screen.geometry.type !== "plana" && (
+            {screen.geometry.type === "esquina" && (
+              <>
+                <Field label={t("Ángulo del quiebre °")}>
+                  <select className={inputCls} value={[45, 90, -45, -90].includes(screen.geometry.angleDeg) ? screen.geometry.angleDeg : "custom"} onChange={(e) => e.target.value !== "custom" && mod((s) => { s.geometry.angleDeg = Number(e.target.value); })}>
+                    <option value={90}>{t("90° hacia adentro")}</option><option value={45}>{t("45° hacia adentro")}</option><option value={-90}>{t("90° hacia afuera")}</option><option value={-45}>{t("45° hacia afuera")}</option><option value="custom">{t("Otro")}</option>
+                  </select>
+                </Field>
+                <Field label={t("Ángulo °")}><Num value={screen.geometry.angleDeg} step={0.5} onChange={(v) => mod((s) => { s.geometry.angleDeg = v ?? 0; })} /></Field>
+                <Field label={t("Quiebre después de la columna")}><Num value={screen.geometry.foldAfterColumn ?? Math.floor(cols / 2)} min={1} onChange={(v) => mod((s) => { s.geometry.foldAfterColumn = v ?? undefined; })} /></Field>
+              </>
+            )}
+            {screen.geometry.type !== "plana" && screen.geometry.type !== "esquina" && (
               <Field label={t("Construcción")}>
                 <select className={inputCls} value={screen.geometry.mode} onChange={(e) => mod((s) => { s.geometry.mode = e.target.value as "facetada" | "continua"; })}>
                   <option value="facetada">{t("Rígida (facetada)")}</option><option value="continua">{t("Flexible (continua)")}</option>
                 </select>
               </Field>
             )}
-            {screen.geometry.type !== "plana" && screen.geometry.type !== "cilindro" && (
+            {screen.geometry.type !== "plana" && screen.geometry.type !== "cilindro" && screen.geometry.type !== "esquina" && (
               <>
                 <Field label={t("Parámetro de entrada")}>
                   <select className={inputCls} value={screen.geometry.input} onChange={(e) => mod((s) => { s.geometry.input = e.target.value as never; })}>

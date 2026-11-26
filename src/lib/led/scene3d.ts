@@ -31,7 +31,7 @@ export function scene3d(p: Project, lookup: PanelLookup): Cab3D[] {
     const colW = dims[0]?.w ?? first.widthMm;
     const curve = s.geometry.type === "plana" ? null : computeCurve(s.geometry, cols, colW, first);
     const theta = curve ? (curve.apertureDeg * Math.PI) / 180 : 0;
-    const R = theta > 1e-6 ? L / theta : 0;
+    const R = s.geometry.type !== "esquina" && theta > 1e-6 ? L / theta : 0;
     const sign = s.geometry.type === "convexa" ? -1 : 1;
     // Inclinación de montaje de TODA la pantalla: 0° = vertical (pared), 90° = horizontal (techo).
     // "techo" equivale a 90°; mountTiltDeg permite graduaciones parciales. Gira alrededor del borde inferior.
@@ -43,7 +43,12 @@ export function scene3d(p: Project, lookup: PanelLookup): Cab3D[] {
       const d = dims[i]; if (!d) return;
       const sc = c.x + d.w / 2;
       let x = s.x + sc, z = 0, rotY = 0;
-      if (R) {
+      if (curve && s.geometry.type === "esquina") {
+        const ci = Math.min(Math.max(0, Math.floor(sc / colW)), curve.points.length - 2);
+        const p0 = curve.points[ci]!, p1 = curve.points[ci + 1]!, f = (sc - ci * colW) / colW;
+        x = s.x + p0.x + (p1.x - p0.x) * f; z = p0.y + (p1.y - p0.y) * f;
+        rotY = -Math.atan2(p1.y - p0.y, p1.x - p0.x);
+      } else if (R) {
         const a = (sc - L / 2) / R;
         x = s.x + L / 2 + R * Math.sin(a);
         z = sign * R * (1 - Math.cos(a));
